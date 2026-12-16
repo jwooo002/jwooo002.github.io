@@ -14,7 +14,7 @@ content.js에서 해당 섹션의 rows 배열에 아래처럼 항목을 추가�
 - tech는 기술 목록, url은 관련 링크, label은 링크 문구입니다.
 - 논문 그림은 assets 폴더에 저장하고 image와 alt를 지정합니다.
 - 새 섹션은 sections에 고유 id와 title, rows를 추가합니다. nav가 true면 상단 메뉴에도 표시됩니다.
-- style.css는 레이아웃과 색상, particles.js는 입자 효과, page.js는 본문과 언어 전환을 담당합니다.
+- style.css는 레이아웃과 색상, orbit.js는 행성과 궤도 효과, page.js는 본문과 언어 전환을 담당합니다.
 
 ## 게시
 
