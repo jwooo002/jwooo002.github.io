@@ -114,9 +114,9 @@ function solarSystem(ctx,request){
   c.fillStyle=random()<.42?'#ff9a2526':'#ffffff66';c.fillRect(r*cos(a),r*sin(a),1.6,1.6)
  }
 
- return function draw(p,w,h,startX,startY,startR,anchor){
-  const small=w<=720,approach=ease(.10,.455,p),departure=ease(.49,.775,p);
-  const base=min(w*.45,h*.54),shrink=exp(-5.6*departure);
+ return function draw(p,w,h,startX,startY,startR,anchor,shrink){
+  const small=w<=720,approach=ease(.10,.455,p),departure=1-shrink;
+  const base=min(w*.45,h*.54);
   const zoom=exp(2.43*(1-approach)),radius=base*zoom*shrink;
   const yaw=longitude+.98-.35*approach-.22*departure,tilt=.35+(small ? .39 : .25)*approach+.12*departure;
   const roll=-.13-.09*approach-.11*departure;
@@ -132,11 +132,11 @@ function solarSystem(ctx,request){
   const sx=x-ex,sy0=y-ey;
   const size=max(small?225:385,base)*zoom**.56*shrink**.82;
   const r=mix(startR*exp(-10*p),size*bodies[2].size,ease(.08,.32,p));
-  const opacity=ease(.015,.12,p)*(1-ease(.56,.73,p));
+  const opacity=ease(.015,.12,p)*ease(.012,.18,shrink);
   ctx.save();ctx.translate(sx,sy0);
   ctx.save();
-  const sun=max(1.25,size*.065),halo=max(12,sun*6.75);
-  ctx.globalAlpha=ease(.10,.19,p)*(1-ease(.77,.96,p));
+  const sun=Math.hypot(1.36,size*.065),halo=sun*6.75;
+  ctx.globalAlpha=ease(.10,.19,p)*(1-ease(.85,.98,p));
   ctx.globalCompositeOperation='lighter';
   ctx.drawImage(corona,-halo,-halo,2*halo,2*halo);
   ctx.restore();

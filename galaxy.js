@@ -16,7 +16,16 @@
  const diskRadius=1024;
  const sky=[];
  for(let j=0;j<1900;j++)sky.push([rand(),rand(),.3+rand()**5*1.45,.08+rand()*.62]);
- // Rasterize once at a fixed inclination, then transform this layer during flight.
+ // The Sun is fixed within the near arm in projected disk coordinates.
+ const sunX=-.29,sunY=.266;
+ // Bin by distance to skip whole groups of off-screen stars in close-up.
+ const shells=Array.from({length:13},()=>[]);
+ function addStar(point){
+  const extent=max(Math.abs(point.x),Math.abs(point.y)*.49);
+  const level=max(0,min(shells.length-1,Math.ceil(Math.log2(extent))+10));
+  shells[level].push(point)
+ }
+ // Keep diffuse gas separate from stars. Only the wide view uses baked star cores.
  function buildDisk(){
   const dust=[],stars=[];
   const palette=['#98caff','#63a0ff','#ccdcff','#ffccb1','#fff3de','#c3a2ff'];
@@ -60,23 +69,87 @@
    const k=R/(1+y*.19);
    glow(x*k,(y*.59+z)*k,size*k,size*k*.75,col,alpha)
   }
-  for(const [x,y,z,size,col,alpha] of stars){
-   const k=R/(1+y*.19);
-   const u=x*k,t=(y*.59+z)*k;
-   const s=size*1.4;
-   ctx.globalAlpha=alpha;ctx.fillStyle=palette[col];
-   ctx.fillRect(u,t,s,s);
-   if(size>1.68)glow(u,t,s*5,s*5,col,alpha*.42)
-  }
   glow(0,0,R*.265,R*.175,3,.44);
   glow(0,0,R*.116,R*.074,3,.65);
   glow(0,0,R*.052,R*.035,4,.98);
   glow(0,0,R*.24,R*.0025,4,.55);
-  return disk
+  const gas=document.createElement('canvas');
+  gas.width=disk.width/2;gas.height=disk.height/2;
+  gas.getContext('2d').drawImage(disk,0,0,gas.width,gas.height);
+  for(const [x,y,z,size,col,alpha] of stars){
+   const k=R/(1+y*.19);
+   const u=x*k,t=(y*.59+z)*k;
+   const s=size*1.4;
+   addStar({x:(u+s/2)/R-sunX,y:(t+s/2)/R-sunY,size:s,col,alpha});
+   ctx.globalAlpha=alpha;ctx.fillStyle=palette[col];
+   ctx.fillRect(u,t,s,s);
+   if(size>1.68)glow(u,t,s*5,s*5,col,alpha*.42)
+  }
+  return {disk,gas,lights,palette}
  }
- const disk=buildDisk();
- // Fine foreground stars keep the arm sharp before the full disk fits.
- const localStars=Array.from({length:3500},()=>[bell()*.25,bell()*.056,rand()**4*1.45+.42,rand()*.8]);
+ const {disk,gas,lights,palette}=buildDisk();
+
+ // Resolve the Sun's surroundings at progressively finer scales. Each point
+ // stays in the same place on the arm as the camera passes through the field.
+ const neighbourhood=[];
+ for(let level=0;level<4;level++){
+  const span=.32/4**level;
+  for(let j=0;j<2200;j++){
+   const x=bell()*span,y=bell()*span*(level===0 ? .26 : .62);
+   // Keep the space immediately around the planets sparse. More distant
+   // stars enter the frame from outside, with no timed opacity cue.
+   const distance=Math.hypot(x,y);
+   const density=.22+.78*ease(.004,.055,distance);
+   neighbourhood.push({x,y,span,size:(.45+rand()**5*1.5)*(.67+.33*density),
+    alpha:(.19+rand()*.78)*density,col:rand()<.12?3:2})
+  }
+ }
+ function drawStars(anchor,radius,angle,pitch,zoom,detail){
+  const c=cos(angle),s=sin(angle);
+  const limit=(Math.hypot(max(anchor.x,w-anchor.x),max(anchor.y,h-anchor.y))+22)/radius;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  function star(point,size,alpha){
+   const x=anchor.x+radius*(point.x*c-point.y*pitch*s);
+   const y=anchor.y+radius*(point.x*s+point.y*pitch*c);
+   if(x < -10||x>w+10||y < -10||y>h+10)return;
+   const d=size*.5;
+   ctx.globalAlpha=alpha;ctx.fillStyle=palette[point.col];
+   ctx.fillRect(x-d,y-d,size,size);
+   if(size>1.48){
+    const r=5*size;
+    ctx.globalAlpha=alpha*.36*ease(1.48,2.25,size);
+    ctx.drawImage(lights[point.col],x-r,y-r,r*2,r*2)
+   }
+  }
+  // Match the baked view at the handoff, capping the diameter of nearby
+  // stars in screen pixels so they cannot turn into enlarged texture pixels.
+  if(detail>0){
+   const unit=min(1,radius/diskRadius*Math.sqrt(pitch));
+   const last=min(shells.length-1,Math.ceil(Math.log2(limit))+10);
+   for(let i=0;i<=last;i++){
+    for(const point of shells[i]){
+     if(Math.abs(point.x)>limit||Math.abs(point.y)*pitch>limit)continue;
+     star(point,point.size*unit,point.alpha*detail)
+    }
+   }
+  }
+  for(const point of neighbourhood){
+   const extent=point.span*zoom;
+   if(extent<.09)continue;
+   const intensity=ease(.09,1.12,extent)*ease(1,1.45,zoom);
+   star(point,point.size*(.6+.48*intensity),point.alpha*intensity)
+  }
+  ctx.restore()
+ }
+ // Integral of a trapezoidal speed profile. One continuous logarithmic
+ // pullback controls all scales, from Neptune's orbit to the full disk.
+ function pullback(p){
+  const t=clamp((p-.475)/.505),ramp=.16,brake=.35;
+  const area=1-(ramp+brake)/2;
+  if(t<ramp)return t*t/(2*ramp*area);
+  if(t>1-brake)return 1-(1-t)**2/(2*brake*area);
+  return (t-ramp/2)/area
+ }
  const solar=solarSystem(ctx,()=>{prev=-1;request()});
  let w,h,cover,pin,travel,originX,originY,originR,raf=0,prev=-1;
  function measure(){
@@ -91,17 +164,17 @@
  }
  function render(p,reading){
   ctx.clearRect(0,0,w,h);
-  const away=ease(.56,.985,p),zoom=exp(1.92*(1-away));
+  const away=pullback(p),shrink=exp(-5.2*away),zoom=exp(5.2)*shrink;
   const small=w<=720;
   const base=min(w*(small ? .68 : .56),h*.81);
   const radius=base*zoom*(1+.58*reading);
   const brightness=1-(small ? .69 : .61)*reading;
   // Start in a spiral arm. The Sun and the arm share one projected position.
   const angle=-.36-.15*reading+.13*(1-away),pitch=.49+.51*away;
-  const armX=-.29,armY=.266*pitch;
+  const armX=sunX,armY=sunY*pitch;
   const dx=(armX*cos(angle)-armY*sin(angle))*radius;
   const dy=(armX*sin(angle)+armY*cos(angle))*radius;
-  const follow=1-ease(.59,.94,p)/zoom;
+  const follow=1-ease(.28,1,away)/zoom;
   const centerX=w*(.51-(small ? .39 : .35)*reading)-dx*follow;
   const centerY=h*(.49+.04*reading)-dy*follow;
   const anchor={x:centerX+dx,y:centerY+dy};
@@ -114,25 +187,26 @@
    ctx.fillRect((x-.43)*w*depth+w*.43,(y-.53)*h*depth+h*.53,s*depth,s*depth)
   }
   ctx.globalAlpha=1;
-  if(p>.54){
-   ctx.save();ctx.translate(centerX,centerY);
-   ctx.rotate(angle);
-   ctx.scale(radius/diskRadius,radius/diskRadius*pitch);
-   ctx.globalAlpha=brightness*ease(.54,.78,p);
-   ctx.drawImage(disk,-disk.width/2,-disk.height/2);
-   const glow=ease(.53,.68,p)*(1-ease(.69,.87,p));
-   if(glow>0){
-    ctx.fillStyle='#e5efff';
-    for(const [x,y,size,alpha] of localStars){
-     const s=size*diskRadius/radius;
-     ctx.globalAlpha=glow*alpha;
-     ctx.fillRect((armX+x)*diskRadius,(.266+y)*diskRadius,s,s/pitch)
-    }
-   }
-   ctx.restore()
+  // At close range the camera sees individual stars. As more of the arm
+  // fits in view the same star field can be drawn from the wide-view cache.
+  const detail=ease(1.28,2.75,zoom*min(1,base/605));
+  const gasLight=1/(1+.04*(zoom-1)**1.6);
+  ctx.save();ctx.translate(centerX,centerY);
+  ctx.rotate(angle);
+  ctx.scale(radius/diskRadius,radius/diskRadius*pitch);
+  ctx.globalCompositeOperation='lighter';
+  if(detail>0&&gasLight>.004){
+   ctx.globalAlpha=brightness*detail*gasLight;
+   ctx.drawImage(gas,-disk.width/2,-disk.height/2,disk.width,disk.height)
   }
-  if(p<.96){
-   const earthView=solar(p,w,h,originX,originY+pin,originR,anchor);
+  if(detail<1){
+   ctx.globalAlpha=brightness*(1-detail);
+   ctx.drawImage(disk,-disk.width/2,-disk.height/2)
+  }
+  ctx.restore();
+  if(detail>0||zoom>1)drawStars(anchor,radius,angle,pitch,zoom,detail);
+  if(p<.98){
+   const earthView=solar(p,w,h,originX,originY+pin,originR,anchor,shrink);
    const css=host.style;
    css.setProperty('--earth',earthView.r/originR);
    css.setProperty('--panX',earthView.x-originX+'px');
@@ -150,14 +224,18 @@
   raf=0;
   const offset=max(0,scrollY+pin),target=reduced.matches?1:clamp(offset/travel);
   const dt=min(32,now-lastFrame);lastFrame=now;
-  if(prev<0||target===1||Math.abs(flight-target)>.28||Math.abs(flight-target)<.00035)flight=target;
+  // Bound the travel per frame during fast trackpad and wheel gestures.
+  // Direct links below the cover should still show the résumé immediately.
+  if(prev<0||offset>=travel+.96*h||Math.abs(flight-target)<.00035)flight=target;
   else{
-   flight+=(target-flight)*(1-exp(-dt/48));
+   const step=(target-flight)*(1-exp(-dt/58));
+   const limit=.016+.02*ease(0,.95,(offset-travel)/h);
+   flight+=max(-limit,min(limit,step));
    request()
   }
   const p=flight;
-  const reading=reduced.matches?1:ease(.03,.76,(offset-travel)/h);
-  const key=Math.round(p*5000)+Math.round(reading*1000);
+  const reading=reduced.matches?1:ease(.03,.76,(offset-travel)/h)*ease(.91,1,flight);
+  const key=Math.round(p*5000)*1001+Math.round(reading*1000);
   if(prev===key)return;prev=key;
 
   const css=host.style;
@@ -165,14 +243,14 @@
   css.setProperty('--copy',1-ease(.01,.10,p));
   css.setProperty('--rise',-65*ease(0,.22,p)+'px');
   css.setProperty('--instruments',1-ease(0,.09,p));
-  css.setProperty('--visibility',1-ease(.565,.685,p));
+  css.setProperty('--visibility',1-ease(.61,.73,p));
   css.setProperty('--zoom',1-.1*ease(0,.12,p));
-  host.classList.toggle('far',!reduced.matches&&p>.685);
+  host.classList.toggle('far',!reduced.matches&&p>.73);
   const hideEarth=!reduced.matches&&p>.24;
   if(earth.inert!==hideEarth)earth.inert=hideEarth;
   const hideIntro=!reduced.matches&&p>.10;
   if(intro.inert!==hideIntro)intro.inert=hideIntro;
-  render(p,reading);
+  if(p>.005)render(p,reading);
  }
  function request(){if(!raf)raf=requestAnimationFrame(update)}
  new ResizeObserver(measure).observe(header);
