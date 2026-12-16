@@ -75,68 +75,104 @@
   return disk
  }
  const disk=buildDisk();
- let w,h,cover,pin,travel,originX,originY,raf=0,prev=-1;
+ // Fine foreground stars keep the arm sharp before the full disk fits.
+ const localStars=Array.from({length:3500},()=>[bell()*.25,bell()*.056,rand()**4*1.45+.42,rand()*.8]);
+ const solar=solarSystem(ctx,()=>{prev=-1;request()});
+ let w,h,cover,pin,travel,originX,originY,originR,raf=0,prev=-1;
  function measure(){
   cover=header.offsetHeight;pin=min(0,innerHeight-cover);
   host.style.setProperty('--cover',cover+'px');host.style.setProperty('--pin',pin+'px');
   w=canvas.clientWidth;h=canvas.clientHeight;travel=max(1,host.offsetHeight-cover);
   const d=min(2,devicePixelRatio,Math.sqrt(3300000/(w*h)));
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+  originR=earth.offsetWidth*.378;
   originX=earth.offsetLeft+earth.offsetWidth/2;originY=earth.offsetTop+earth.offsetHeight/2;
   prev=-1;request()
  }
  function render(p,reading){
   ctx.clearRect(0,0,w,h);
-  const away=ease(.12,.97,p);
-  const zoom=1+4.8*(1-away)**2;
+  const away=ease(.56,.985,p),zoom=exp(1.92*(1-away));
   const small=w<=720;
   const base=min(w*(small ? .68 : .56),h*.81);
   const radius=base*zoom*(1+.58*reading);
-  const centerX=w*(.51-(small ? .39 : .35)*reading)+base*.46*(zoom-1);
-  const centerY=h*(.49+.04*reading)-base*.11*(zoom-1);
   const brightness=1-(small ? .69 : .61)*reading;
+  // Start in a spiral arm. The Sun and the arm share one projected position.
+  const angle=-.36-.15*reading+.13*(1-away),pitch=.49+.51*away;
+  const armX=-.29,armY=.266*pitch;
+  const dx=(armX*cos(angle)-armY*sin(angle))*radius;
+  const dy=(armX*sin(angle)+armY*cos(angle))*radius;
+  const follow=1-ease(.59,.94,p)/zoom;
+  const centerX=w*(.51-(small ? .39 : .35)*reading)-dx*follow;
+  const centerY=h*(.49+.04*reading)-dy*follow;
+  const anchor={x:centerX+dx,y:centerY+dy};
   // Nearby stars retreat more quickly than the distant field.
+  const parallax=(1-away)*.35+(1-ease(.04,.56,p))*.4;
   ctx.fillStyle='#b0daff';
   for(const [x,y,s,alpha] of sky){
-   const depth=1+(1-away)*s*.84;
-   ctx.globalAlpha=alpha*(1-.47*reading);
+   const depth=1+s*parallax;
+   ctx.globalAlpha=alpha*(1-.47*reading)*(.76+.24*away);
    ctx.fillRect((x-.43)*w*depth+w*.43,(y-.53)*h*depth+h*.53,s*depth,s*depth)
   }
-  ctx.save();ctx.translate(centerX,centerY);
-  ctx.rotate(-.36-.15*reading+.13*(1-away));
-  ctx.scale(radius/diskRadius,radius/diskRadius*(.49+.51*away));
-  ctx.globalAlpha=brightness;
-  ctx.drawImage(disk,-disk.width/2,-disk.height/2);
-  ctx.restore();ctx.globalAlpha=1;
+  ctx.globalAlpha=1;
+  if(p>.54){
+   ctx.save();ctx.translate(centerX,centerY);
+   ctx.rotate(angle);
+   ctx.scale(radius/diskRadius,radius/diskRadius*pitch);
+   ctx.globalAlpha=brightness*ease(.54,.78,p);
+   ctx.drawImage(disk,-disk.width/2,-disk.height/2);
+   const glow=ease(.53,.68,p)*(1-ease(.69,.87,p));
+   if(glow>0){
+    ctx.fillStyle='#e5efff';
+    for(const [x,y,size,alpha] of localStars){
+     const s=size*diskRadius/radius;
+     ctx.globalAlpha=glow*alpha;
+     ctx.fillRect((armX+x)*diskRadius,(.266+y)*diskRadius,s,s/pitch)
+    }
+   }
+   ctx.restore()
+  }
+  if(p<.96){
+   const earthView=solar(p,w,h,originX,originY+pin,originR,anchor);
+   const css=host.style;
+   css.setProperty('--earth',earthView.r/originR);
+   css.setProperty('--panX',earthView.x-originX+'px');
+   css.setProperty('--panY',earthView.y-originY-pin+'px')
+  }
   if(reading){
    const veil=ctx.createLinearGradient(0,0,w,0);
    veil.addColorStop(0,'#01081726');veil.addColorStop(.43,'#0208198a');veil.addColorStop(1,'#020b19aa');
    ctx.globalAlpha=reading;ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1
   }
  }
- function update(){
+ // Ease discrete wheel steps without intercepting native scroll or anchor navigation.
+ let flight=0,lastFrame=0;
+ function update(now){
   raf=0;
-  const offset=max(0,scrollY+pin),p=reduced.matches?1:clamp(offset/travel);
+  const offset=max(0,scrollY+pin),target=reduced.matches?1:clamp(offset/travel);
+  const dt=min(32,now-lastFrame);lastFrame=now;
+  if(prev<0||target===1||Math.abs(flight-target)>.28||Math.abs(flight-target)<.00035)flight=target;
+  else{
+   flight+=(target-flight)*(1-exp(-dt/48));
+   request()
+  }
+  const p=flight;
   const reading=reduced.matches?1:ease(.03,.76,(offset-travel)/h);
-  const key=Math.round(p*1000)+Math.round(reading*1000);
+  const key=Math.round(p*5000)+Math.round(reading*1000);
   if(prev===key)return;prev=key;
 
-  const shift=ease(0,.73,p);
   const css=host.style;
-  css.setProperty('--near',1-ease(.12,.72,p));
-  css.setProperty('--copy',1-ease(.01,.32,p));
-  css.setProperty('--rise',-80*shift+'px');
-  css.setProperty('--instruments',1-ease(0,.21,p));
-  css.setProperty('--earth',exp(-6.8*p));
-  css.setProperty('--panX',(w*.43-originX)*shift+'px');
-  css.setProperty('--panY',(h*.53-originY-pin)*shift+'px');
-  css.setProperty('--zoom',1-.54*shift);
-  host.classList.toggle('far',!reduced.matches&&p>.76);
-  const hideEarth=!reduced.matches&&p>.45;
+  css.setProperty('--near',1-ease(.005,.115,p));
+  css.setProperty('--copy',1-ease(.01,.10,p));
+  css.setProperty('--rise',-65*ease(0,.22,p)+'px');
+  css.setProperty('--instruments',1-ease(0,.09,p));
+  css.setProperty('--visibility',1-ease(.565,.685,p));
+  css.setProperty('--zoom',1-.1*ease(0,.12,p));
+  host.classList.toggle('far',!reduced.matches&&p>.685);
+  const hideEarth=!reduced.matches&&p>.24;
   if(earth.inert!==hideEarth)earth.inert=hideEarth;
-  const hideIntro=!reduced.matches&&p>.31;
+  const hideIntro=!reduced.matches&&p>.10;
   if(intro.inert!==hideIntro)intro.inert=hideIntro;
-  if(p>.1)render(p,reading);
+  render(p,reading);
  }
  function request(){if(!raf)raf=requestAnimationFrame(update)}
  new ResizeObserver(measure).observe(header);

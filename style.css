@@ -134,11 +134,11 @@ header{background:transparent}
 header:before{content:"";position:absolute;inset:0;z-index:-2;opacity:var(--near,1);
  background:radial-gradient(ellipse at 76% 43%,#113751 0%,#061722 42%,transparent 68%),linear-gradient(150deg,#040c14,#071521 65%,#030811)}
 @media(prefers-reduced-motion:no-preference){
- #home{height:calc(var(--cover,100svh) + 100svh)}
+ #home{height:calc(var(--cover,100svh) + 200svh)}
  header{position:sticky;top:var(--pin,0px)}
  .intro{opacity:var(--copy,1);transform:translateY(var(--rise,0px))}
- .scope{translate:var(--panX,0px) var(--panY,0px);scale:var(--earth,1);transform-origin:center}
- .scope svg,.scope .target{opacity:var(--instruments,1)}
+ .scope{translate:var(--panX,0px) var(--panY,0px);opacity:var(--visibility,1);scale:var(--earth,1);transform-origin:center}
+ .scope svg,.scope .target,.scope:after{opacity:var(--instruments,1)}
  #space{opacity:var(--near,1);scale:var(--zoom,1);transform-origin:74% 50%}
 }
 #home.far .scope,.intro[inert]{visibility:hidden}

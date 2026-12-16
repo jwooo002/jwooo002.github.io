@@ -34,8 +34,17 @@ NASA Earth Observatory의 [Blue Marble Next Generation with Topography](https://
 
 마우스 또는 터치로 좌우로 돌리거나, 지구에 초점을 맞추고 방향키를 누르세요. Home 키로 초기 위치에 돌아갑니다. 세로 스와이프는 스크롤로 유지됩니다.
 
-## 은하 배경
+## 태양계와 은하 배경
 
-홈에서 한 화면 정도 스크롤하면 지구가 작아지면서 나선은하가 나타납니다. 이력서에서는 은하가 화면 왼쪽에 고정됩니다. 운영체제에서 동작 줄이기를 켜면 확대·축소 구간을 건너뜁니다.
+홈에서 한 화면 정도 스크롤하면 지구와 달에서 태양계 전경까지 시야가 넓어집니다. 한 화면을 더 내리면 태양이 나선팔 속 별 하나로 작아지며 은하 전체가 보입니다. 이력서에서는 은하가 화면 왼쪽에 고정됩니다. 운영체제에서 동작 줄이기를 켜면 확대·축소 구간을 건너뜁니다.
 
 galaxy.js는 별과 먼지로 나선은하를 한 번 그려 두고 스크롤 위치에 맞춰 크기와 기울기를 바꿉니다. 은하는 시각 효과로 제작했으며 별도 영상이나 외부 API를 사용하지 않습니다.
+
+solar.js는 [NASA/JPL의 행성 궤도 요소와 계산식](https://ssd.jpl.nasa.gov/planets/approx_pos.html) 중 1800~2050년용 표 1을 사용합니다. 브라우저에서 페이지를 연 시점의 행성 위치를 근사하며 지구 위치에는 지구·달 질량중심을 사용합니다. 행성 크기와 궤도 간격은 화면에 맞춰 조정했습니다. 달의 위치, 태양의 광채, 토성 고리, 소행성대와 은하는 연출입니다.
+
+assets/planets.js에는 다음 자료를 가로 256픽셀 JPEG로 줄여 넣었습니다. 일부 표면은 3D 모델을 위한 합성이나 상상도입니다.
+
+- [달](https://svs.gsfc.nasa.gov/4720/) — NASA Goddard Scientific Visualization Studio, LRO / LROC
+- [수성](https://science.nasa.gov/resource/mercury-3d-model/), [천왕성](https://science.nasa.gov/resource/uranus-3d-model/) — NASA Visualization Technology Applications and Development (VTAD), 3D 모델의 표면 지도
+- [금성](https://science.nasa.gov/3d-resources/venus/), [화성](https://science.nasa.gov/3d-resources/mars/), [목성](https://science.nasa.gov/3d-resources/jupiter/), [토성](https://science.nasa.gov/3d-resources/saturn/) — NASA/JPL-Caltech, 금성은 마젤란 레이더 기반 지도이며 토성은 상상도입니다.
+- [해왕성](https://science.nasa.gov/3d-resources/neptune/) — Don Davis and JPL/Caltech
