@@ -123,3 +123,29 @@ dialog img{max-height:78dvh;object-fit:contain}
  .target{display:block;right:0;bottom:-3%;font-size:9px}
  footer{gap:18px}
 }
+
+/* The sky stays behind the document, while the Earth leaves with the cover. */
+body{isolation:isolate;background:#020711}
+#deep-space{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse at 18% 47%,#0a2038 0%,#040e1e 43%,#020710 90%)}
+#galaxy{z-index:0}
+#home{position:relative}
+header{background:transparent}
+header:before{content:"";position:absolute;inset:0;z-index:-2;opacity:var(--near,1);
+ background:radial-gradient(ellipse at 76% 43%,#113751 0%,#061722 42%,transparent 68%),linear-gradient(150deg,#040c14,#071521 65%,#030811)}
+@media(prefers-reduced-motion:no-preference){
+ #home{height:calc(var(--cover,100svh) + 100svh)}
+ header{position:sticky;top:var(--pin,0px)}
+ .intro{opacity:var(--copy,1);transform:translateY(var(--rise,0px))}
+ .scope{translate:var(--panX,0px) var(--panY,0px);scale:var(--earth,1);transform-origin:center}
+ .scope svg,.scope .target{opacity:var(--instruments,1)}
+ #space{opacity:var(--near,1);scale:var(--zoom,1);transform-origin:74% 50%}
+}
+#home.far .scope,.intro[inert]{visibility:hidden}
+#home .scope{transform:none;left:calc(74% - min(23.5vw,35.5svh,415px));top:calc(50% - min(23.5vw,35.5svh,415px))}
+@media(max-width:720px){#home .scope{left:auto;top:auto}#space{transform-origin:50% 32%}}
+main,footer{position:relative}
+main{--dim:#c3d3df;--rule:#73b8dc40;text-shadow:0 1px 6px #010612}
+main h2{color:#b5f1ff}
+main small,.tech{color:#a4c9dc}
+@media(prefers-reduced-motion:reduce){header:before{opacity:1}}

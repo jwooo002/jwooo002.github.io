@@ -106,16 +106,14 @@ function stars(){
 }
 let x=0,y=0,dx=0,dy=0,time=0,last=0,id,paused=reduced.matches,visible=true;
 function frame(now){
- if(paused||!visible||document.hidden)return;
+ if(paused||!visible||document.hidden||scope.inert)return;
  const dt=min(.05,(now-last)/1000);last=now;time+=dt;
  if(!drag){turn((speed-3)*dt);speed*=Math.exp(-4.2*dt)}
  if(now-lastPaint>=(drag?14:32)){paint();lastPaint=now}
  x+=(dx-x)*.055;y+=(dy-y)*.055;
- const progress=min(1,scrollY/header.offsetHeight);
+ sweep.setAttribute('transform','rotate('+(time*10)+')');
 
- sweep.setAttribute('transform','rotate('+(time*10+progress*110)+')');
- scope.style.transform='translate(-50%,-50%) translateY('+progress*80+'px) scale('+(1+.22*progress)+')';
- sky.style.transform='translate('+(-x*.35)+'px,'+(-y*.35)+'px)';
+ sky.style.translate=(-x*.35)+'px '+(-y*.35)+'px';
  id=requestAnimationFrame(frame)
 }
 function sync(){
@@ -129,6 +127,7 @@ header.onpointermove=e=>{
 header.onpointerleave=()=>dx=dy=0;
 button.onclick=()=>{paused=!paused;sync()};
 reduced.onchange=()=>{paused=reduced.matches;sync()};
+new MutationObserver(sync).observe(scope,{attributes:true,attributeFilter:['inert']});
 new ResizeObserver(stars).observe(header);
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(header);
 document.addEventListener('visibilitychange',sync);
