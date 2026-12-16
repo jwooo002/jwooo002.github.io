@@ -55,3 +55,16 @@ h3{font-size:16px}article p{font-size:14px}
 #skills article+article,#scholarships article+article{margin-top:16px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+@media(min-width:721px){
+ #experience article,#projects article{grid-template-columns:max(23%,168px) 1fr}
+}
+.photo-link{text-align:left;cursor:zoom-in}
+.photo-link:after{content:' ↗';font:14px monospace;color:var(--mint)}
+.preview{position:fixed;z-index:4;pointer-events:none;visibility:hidden;opacity:0;
+ width:min(30vw,380px);max-height:45vh;object-fit:contain;background:#040c14;
+ box-shadow:0 12px 50px #0009;outline:1px solid #b4d7f33a}
+@media(max-width:880px){.preview{width:min(20vw,165px)}}
+.preview.shown{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:no-preference){.preview{transition:opacity .16s}}
+dialog img{max-height:78dvh;object-fit:contain}
