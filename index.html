@@ -7,13 +7,13 @@
 <meta name="description" content="가천대학교 인공지능학과 조우영의 엣지 AI 연구 및 백엔드 프로젝트">
 <meta name="theme-color" content="#060810">
 <link rel="stylesheet" href="style.css">
-<script defer src="content.js"></script><script defer src="page.js"></script><script defer src="orbit.js"></script>
+<script defer src="content.js"></script><script defer src="page.js"></script><script defer src="assets/earth.js"></script><script defer src="orbit.js"></script>
 </head>
 <body>
 <header id="home">
 <canvas id="space" aria-hidden="true"></canvas>
 <div class="scope">
-<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="world" role="slider" aria-label="지구 회전" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="127" tabindex="0"></canvas>
 <svg viewBox="-250 -250 500 500" aria-hidden="true">
 <g fill="none" stroke="currentColor">
 <circle r="211" opacity=".38" stroke-width=".65"/>
@@ -24,7 +24,7 @@
 <path d="M211 -5l5 5 -5 5 -5 -5Z" fill="#ffd092" stroke="none"/></g>
 <path d="M-249 0h53M249 0h-53M0 -249v53M0 249v-53"/>
 </g></svg>
-<div class="target"><span>01</span> &nbsp; ORBITAL VIEW</div>
+<div class="target"><span>EARTH</span> &nbsp; <span id="hint">드래그하여 회전</span></div>
 </div>
 <nav><a class="logo" href="#home" aria-label="홈"><svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true"><path fill="currentColor" d="M0 28 17 2v9L6 28zm10 0 8-12 8 12-8-4zm26 0L19 2v9l11 17z"/></svg> WJ <span> / 01</span></a><div id="links"></div><button id="lang" aria-label="Switch language">EN</button></nav>
 <div class="intro">
@@ -36,6 +36,6 @@
 <div class="base"><a href="#resume" id="down">↓ &nbsp; Résumé</a><div class="bearing" aria-hidden="true">− &nbsp; 090 &nbsp; · &nbsp; 135 &nbsp; · &nbsp; <b>180</b> &nbsp; · &nbsp; 225 &nbsp; · &nbsp; 270 &nbsp; +</div><button id="motion" aria-label="애니메이션 일시정지">Ⅱ</button></div>
 </header>
 <main id="resume"></main>
-<footer><small>© Wooyoung Jo</small><a href="#home">↑ Top</a></footer>
+<footer><small>© Wooyoung Jo &nbsp; · &nbsp; <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/">Earth imagery · NASA</a></small><a href="#home">↑ Top</a></footer>
 <dialog><button id="close" aria-label="닫기">×</button><img alt=""></dialog>
 </body></html>

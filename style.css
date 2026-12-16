@@ -87,12 +87,39 @@ h2{color:var(--mint);font:500 16px/1.8 Menlo,monospace;text-transform:uppercase;
 small{color:#86b5cb}
 @media(max-width:960px){#links{font-size:10px;gap:14px}.target{font-size:9px}.tag{font-size:10px}}
 @media(max-width:720px){
-header{height:clamp(795px,100svh,1050px)}
-.scope{top:calc(50% - 151px);left:50%;width:min(88vw,38svh,392px)}
-.target,.bearing{display:none}
+header{height:auto;min-height:clamp(795px,100svh,1050px);grid-template-rows:auto 1fr auto auto}
+.scope{position:relative;grid-row:2;place-self:center;top:auto;left:auto;transform:none!important;margin:12px 0 30px}
+.bearing{display:none}
 .base{padding:10px 0 16px}.intro{margin-bottom:26px;width:88%}
 h1{font-size:min(12.4vw,68px);margin:16px 0}
 #bio{max-width:100%;line-height:1.65}
 .contact{margin-top:16px}.contact a{padding:11px 17px}
 .tag{font-size:9px}.logo{font-size:16px}nav{height:64px}
+}
+
+@media(min-width:721px){
+ #experience article,#projects article{grid-template-columns:max(23%,168px) 1fr}
+}
+.photo-link{text-align:left;cursor:zoom-in}
+.photo-link:after{content:' ↗';font:14px monospace;color:var(--mint)}
+.preview{position:fixed;z-index:4;pointer-events:none;visibility:hidden;opacity:0;
+ width:min(30vw,380px);max-height:45vh;object-fit:contain;background:#040c14;
+ box-shadow:0 12px 50px #0009;outline:1px solid #b4d7f33a}
+@media(max-width:880px){.preview{width:min(20vw,165px)}}
+.preview.shown{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:no-preference){.preview{transition:opacity .16s}}
+dialog img{max-height:78dvh;object-fit:contain}
+
+.scope #world{inset:12.2%;width:75.6%;height:75.6%;border-radius:50%;
+ touch-action:pan-y pinch-zoom;pointer-events:auto;cursor:grab;z-index:0;
+ background:#072344;box-shadow:0 0 2px 1px #c7faff,0 0 12px 2px #79e2ff9c,0 0 44px #2daaff8c,0 0 95px #1e96fa45}
+#world:active{cursor:grabbing}
+#world:focus-visible{outline:2px solid #ffcc8c;outline-offset:6px}
+.scope:after{content:'';position:absolute;top:26%;left:19%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);
+ background:radial-gradient(closest-side,#fff,#d6fbffcc 4%,#a1deff60 18%,transparent 100%)}
+#hint{color:#c2e6f7}
+@media(max-width:720px){
+ .scope{width:min(84vw,35svh,345px)}
+ .target{display:block;right:0;bottom:-3%;font-size:9px}
+ footer{gap:18px}
 }

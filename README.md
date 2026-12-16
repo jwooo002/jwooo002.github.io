@@ -19,3 +19,17 @@ content.js에서 해당 섹션의 rows 배열에 아래처럼 항목을 추가�
 ## 게시
 
 GitHub Pages에서 main 브랜치의 루트 폴더를 배포 대상으로 사용합니다. 푸시 전에 공개할 연락처와 학업 정보를 확인하세요.
+
+## 경험과 프로젝트 사진
+
+1. 사진을 assets 폴더에 저장합니다. 파일명 예시는 eyeon.webp입니다.
+2. content.js에서 해당 항목의 `photo:''`를 `photo:'assets/eyeon.webp'`로 바꿉니다.
+3. 필요한 경우 같은 항목에 `photoAlt:['졸음 감지 화면','Drowsiness detection screen']`을 덧붙입니다. 생략하면 제목을 사용합니다.
+
+사진이 로드된 항목에만 제목 옆에 ↗가 나타납니다. 마우스를 올리거나 Tab으로 선택하면 미리 볼 수 있고, 제목을 클릭하거나 터치하면 확대됩니다. Esc 또는 화면 클릭으로 닫습니다. 논문 그림은 기존 image 필드로 표시합니다.
+
+## 지구
+
+NASA Earth Observatory의 [Blue Marble Next Generation with Topography](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/) 2004년 7월 합성 영상입니다. [원본](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/july/world.topo.200407.3x5400x2700.jpg)을 2560×1280 JPEG로 줄여 assets/earth.js에 담았습니다. 외부 API나 지도 타일 요청이 없습니다. 조명과 자전 속도는 화면 연출용입니다.
+
+마우스 또는 터치로 좌우로 돌리거나, 지구에 초점을 맞추고 방향키를 누르세요. Home 키로 초기 위치에 돌아갑니다. 세로 스와이프는 스크롤로 유지됩니다.
