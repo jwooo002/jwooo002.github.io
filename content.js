@@ -15,9 +15,8 @@ const sections = [
  {id:'experience',title:'Experience',nav:true,rows:[
   {date:['2026.03 – 현재','2026.03 – Present'],photo:'',title:['가천대학교 INC Lab · 학부연구생','INC Lab, Gachon University · Undergraduate Researcher'],detail:['Raspberry Pi 4에서 경량 VLM 4종의 정확도, 메모리 사용량과 응답 시간을 비교했습니다.','Compared accuracy, memory use and latency across four lightweight vision-language models on a Raspberry Pi 4.']},
   {date:'2026.05 – 2026.08',photo:'',title:['성남고등학교 · AI 멘토','Seongnam High School · AI Mentor'],detail:['학생들의 시험 대비 AI 학습 도우미 기획부터 API 설계와 배포까지 지도했습니다. (20시간)','Mentored students for 20 hours as they designed and deployed a personalized AI study assistant.']},
-  {date:'2026.01',photo:'',title:'University of Nevada, Las Vegas',detail:['한 달간 머신러닝과 딥러닝을 공부하고 자연어로 설명한 대상을 이미지에서 찾는 프로젝트를 진행했습니다.','Completed a one-month machine learning and deep learning program with a visual grounding project.']},
+  {date:'2026.01',photo:'',title:'University of Nevada, Las Vegas',detail:['한 달간 머신러닝과 딥러닝을 공부하고 Grounding DINO를 활용해 텍스트로 묘사한 대상을 이미지에서 찾는 Visual Grounding 프로젝트를 진행했습니다.','During a month-long machine learning and deep learning program, I used Grounding DINO to locate objects in images from text descriptions (visual grounding).']},
   {date:'2025.09 – 2025.12',photo:'',title:['카카오엔터프라이즈 SW아카데미','Kakao Enterprise Software Academy'],detail:['시스템 아키텍처와 데이터 관리를 공부하고 두 팀 프로젝트에서 백엔드를 맡았습니다.','Studied systems architecture and data management and built backend services for two team projects.']},
-  {date:'2022.01 – 2023.01',photo:'',title:['세영코딩연구소학원 · C언어 강사','Seyoung Coding Institute · C Instructor'],detail:['초·중·고등학생과 성인에게 C언어를 가르쳤습니다.','Taught C programming to school students and adults.']}
  ]},
  {id:'skills',title:'Skills',rows:[
   {date:'Languages',title:'Java, Kotlin, Python, SQL, C'},
