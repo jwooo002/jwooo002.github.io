@@ -21,6 +21,7 @@ const sections = [
  {id:'skills',title:'Skills',rows:[
   {date:'Languages',title:'Java, Kotlin, Python, SQL, C'},
   {date:'Backend',title:'Spring Boot, PostgreSQL, MySQL, MongoDB, Redis'},
+  {date:'Cloud Deployment',title:'AWS, Google Cloud Platform (GCP)'},
   {date:'Tools',title:'Linux, Docker, Kubernetes, Helm, Argo CD'}
  ]},
  {id:'publications',title:'Publications',nav:true,rows:[
